@@ -16,6 +16,7 @@ type Handlers struct {
 	Category *handler.CategoryHandler
 	User     *handler.UserHandler
 	Product  *handler.ProductHandler
+	Cart     *handler.CartHandler
 }
 
 func InitHandlers() *Handlers {
@@ -53,10 +54,23 @@ func InitHandlers() *Handlers {
 	productUsecase := usecase.NewProductUsecase(productRepo, categoryRepo)
 	productHandler := handler.NewProductHandler(productUsecase)
 
+	cartCollection := database.GetCollection(os.Getenv("MONGO_DB_NAME"), "carts")
+	cartRepo := repository.NewCartRepository(cartCollection)
+
+	ctx, cancel = context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	// if err := cartRepo.EnsureIndexes(ctx); err != nil {
+	// 	log.Fatalf("failed to create cart indexes: %v", err)
+	// }
+
+	cartUsecase := usecase.NewCartUsecase(cartRepo)
+	cartHandler := handler.NewCartHandler(cartUsecase)
+
 	return &Handlers{
 		Auth:     authHandler,
 		User:     userHandler,
 		Category: categoryHandler,
 		Product:  productHandler,
+		Cart:     cartHandler,
 	}
 }
