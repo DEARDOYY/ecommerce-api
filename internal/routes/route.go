@@ -13,5 +13,6 @@ func SetupRoutes(r *gin.Engine, h *internal.Handlers) {
 	UserRoute(api, h.User)
 	CategoryRoute(api, h.Category)
 	ProductRoutes(api, h.Product)
+	CartRoutes(api, h.Cart)
 
 }
